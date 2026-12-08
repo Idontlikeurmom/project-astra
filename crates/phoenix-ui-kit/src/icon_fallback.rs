@@ -1,4 +1,4 @@
-macro_rules! s {
+﻿macro_rules! s {
     ($body:expr) => {
         concat!(
             r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">"#,
@@ -248,7 +248,7 @@ pub fn svg(path: &str) -> Option<&'static str> {
         "icons/maximize.svg" => s!(r#"<path d="M14 4h6v6M10 20H4v-6M20 4l-6 6M4 20l6-6"/>"#),
         "icons/pen.svg" => f!(r#"<path d="M16.3 3.3a2.4 2.4 0 0 1 3.4 0l1 1a2.4 2.4 0 0 1 0 3.4L9.5 18.9 3 21l2.1-6.5zM15 6.4 17.6 9"/>"#),
         "icons/id.svg" => f!(r#"<path fill-rule="evenodd" d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm2 4v8h2V8zm4 0v8h3a4 4 0 0 0 0-8zm2 2h1a2 2 0 0 1 0 4h-1z"/>"#),
-        "icons/reply.svg" => s!(r#"<path d="M4 20v-5a6 6 0 0 1 6-6h10M15 4l5 5-5 5"/>"#),
+        "icons/reply.svg" => s!(r#"<path d="M20 20v-5a6 6 0 0 0-6-6H4M9 4 4 9l5 5"/>"#),
         "icons/file.svg" => f!(r#"<path d="M6 2h8l6 6v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1zm7 1.5V9h5.5z"/>"#),
         "icons/image.svg" | "icons/media-nsfw.svg" => s!(r#"<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/>"#),
         "icons/images.svg" => s!(r#"<rect x="6" y="2" width="16" height="14" rx="2"/><path d="M2 7v13a2 2 0 0 0 2 2h13"/><circle cx="11" cy="7" r="1.5"/><path d="m22 12-4-4-8 8"/>"#),
@@ -282,3 +282,4 @@ pub fn shortcut_icon(name: &'static str, size: f32) -> gpui::Div {
     gpui::div().size(z(size)).flex_none().flex().items_center().justify_center()
         .child(gpui::svg().path(phoenix_theme::icons::path(icon)).size(z(size)).flex_none().text_color(c(tok(idx::ICON_MUTED))))
 }
+
