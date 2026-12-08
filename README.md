@@ -11,13 +11,11 @@
 
 <p align="center">
 
-  <a href="https://github.com/RoxasYTB/project-phoenix/releases"><img src="https://img.shields.io/github/v/release/RoxasYTB/project-phoenix?include_prereleases&label=release" alt="Latest release"></a>
+  <a href="https://github.com/Idontlikeurmom/project-astra/releases"><img src="https://img.shields.io/github/v/release/RoxasYTB/project-phoenix?include_prereleases&label=release" alt="Latest release"></a>
   <img src="https://img.shields.io/badge/license-Apache--2.0%20OR%20MIT-blue" alt="License: Apache-2.0 OR MIT">
   <img src="https://img.shields.io/badge/status-beta-orange" alt="Status: beta">
-  <a href="https://discord.gg/uF3wtckHkN"><img src="https://img.shields.io/badge/Discord-join%20the%20community-5865F2?logo=discord&logoColor=white" alt="Join the community on Discord"></a>
 </p>
 
-<p align="center"><b><a href="https://discord.gg/uF3wtckHkN">Join the community on Discord</a></b></p>
 
 > [!WARNING]
 > **Project Astra is not affiliated with, endorsed by, or sponsored by Discord Inc.**
@@ -25,9 +23,6 @@
 > Third-party clients are not permitted by Discord's Terms of Service, and using one can lead to your
 > account being limited or terminated. You use this software at your own risk.
 
-<p align="center">
-  <img src="https://raw.githubusercontent.com/RoxasYTB/project-phoenix/5e5783e58105d01f83ec9ff6db2c68bc6d8f5c47/pr-48/narrow-after.png" alt="Discord Phoenix demo showing a text channel and member list in a narrow window" width="900">
-</p>
 
 ## Why
 
