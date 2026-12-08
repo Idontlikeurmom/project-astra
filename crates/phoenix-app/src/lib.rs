@@ -136,7 +136,7 @@ pub fn open_main_window(backend: Arc<dyn backend::Backend>, cx: &mut App) -> Opt
     notifications::spawn(cx);
     let opts = window_options(cx);
     cx.open_window(opts, move |window, cx| {
-        window.set_window_title("Discord Phoenix");
+        window.set_window_title("Project Astra");
         let view = cx.new(|cx| app::PhoenixApp::new(backend, window, cx));
         tray::set_target(cx, view.downgrade());
         deeplink::set_target(view.downgrade(), cx);

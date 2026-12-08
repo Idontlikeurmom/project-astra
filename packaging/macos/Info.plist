@@ -2,10 +2,10 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-  <key>CFBundleName</key><string>Discord Phoenix</string>
-  <key>CFBundleDisplayName</key><string>Discord Phoenix</string>
-  <key>CFBundleIdentifier</key><string>io.github.roxasytb.discord-phoenix</string>
-  <key>CFBundleExecutable</key><string>discord-phoenix</string>
+  <key>CFBundleName</key><string>Project Astra</string>
+  <key>CFBundleDisplayName</key><string>Project Astra</string>
+  <key>CFBundleIdentifier</key><string>io.github.roxasytb.project-astra</string>
+  <key>CFBundleExecutable</key><string>project-astra</string>
   <key>CFBundleIconFile</key><string>discord-phoenix</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleShortVersionString</key><string>@VERSION@</string>

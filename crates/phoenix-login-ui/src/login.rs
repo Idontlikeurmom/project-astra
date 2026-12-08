@@ -1,5 +1,5 @@
 use gpui::{
-    AnyElement, App, Context, Entity, Focusable, FontWeight, HighlightStyle, IntoElement, ObjectFit, ParentElement, SharedString,
+    AnyElement, App, Context, Entity, Focusable, FontWeight, HighlightStyle, IntoElement, ParentElement, SharedString,
     StyledText, Styled, Window, div, img, prelude::*, px, rgba,
 };
 use gpui_component::input::{Input, InputState};
@@ -20,9 +20,8 @@ pub fn toggle_token<H: LoginHost>(a: &mut H, cx: &mut Context<H>) {
     cx.notify();
 }
 
-pub const ARTWORK: &str = "https://discord.com/assets/d8680b1c1576ecc8.svg";
-pub const LOGO: &str = "https://discord.com/assets/131c318dd45b7aa4.svg";
-pub const QR_LOGO: &str = "https://discord.com/assets/dd05fd1ea37e7747.png";
+const LOCAL_LOGO: &str = "icon.png";
+const REGISTER_URL: &str = "https://discord.com/register";
 
 const CARD_W: f32 = 784.;
 const FORM_W: f32 = 416.;
@@ -117,8 +116,6 @@ fn backdrop() -> gpui::Div {
             gpui::linear_color_stop(c(0x1C0C6B), 0.),
             gpui::linear_color_stop(c(0x0B7FF5), 1.),
         ))
-        .child(img(ARTWORK).absolute().top_0().left_0().size_full().object_fit(ObjectFit::Fill))
-        .child(img(LOGO).absolute().top(z(48.)).left(z(48.)).w(z(124.)).h(z(24.)))
 }
 
 pub fn reveal_button<H: LoginHost>(revealed: bool, cx: &mut Context<H>) -> AnyElement {
@@ -170,6 +167,7 @@ pub fn render<H: LoginHost>(app: &H, window: &mut Window, cx: &mut Context<H>) -
         .flex()
         .flex_col()
         .items_center()
+        .child(img(LOCAL_LOGO).size(z(48.)))
         .child(
             div()
                 .text_size(z(24.))
@@ -257,7 +255,7 @@ pub fn render<H: LoginHost>(app: &H, window: &mut Window, cx: &mut Context<H>) -
                 .text_color(c(tok(idx::TEXT_MUTED)))
                 .child(phoenix_i18n::t!("login.need_account")),
         )
-        .child(text_link("login-register", phoenix_i18n::t!("login.register")));
+        .child(text_link("login-register", phoenix_i18n::t!("login.register")).on_click(|_, _, cx| cx.open_url(REGISTER_URL)));
     let toggle = text_link(
         "toggle-token",
         if app.login().with_token { phoenix_i18n::t!("login.with_email") } else { phoenix_i18n::t!("login.with_token") },
@@ -410,7 +408,7 @@ fn qr_code(modules: &[bool], n: usize) -> AnyElement {
                 .flex()
                 .items_center()
                 .justify_center()
-                .child(img(QR_LOGO).size(z(50.))),
+                .child(img(LOCAL_LOGO).size(z(50.))),
         )
         .into_any_element()
 }

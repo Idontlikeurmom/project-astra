@@ -1,7 +1,10 @@
 use gpui::{AnyElement, Context, Window, prelude::*};
 use gpui_component::input::{InputEvent, InputState};
 
-pub use phoenix_profile_ui::{status_picker::*, status_view::{StatusViewHost, render}};
+pub use phoenix_profile_ui::{
+    status_picker::*,
+    status_view::{StatusViewHost, render},
+};
 
 use crate::{app::PhoenixApp, model::Presence};
 
@@ -11,7 +14,11 @@ impl PhoenixApp {
         self.people.close_overlays();
         if open {
             let cur = self.people.custom_status.clone().unwrap_or_default();
-            let input = cx.new(|cx| InputState::new(window, cx).placeholder(crate::t!("status.custom_placeholder")).default_value(cur));
+            let input = cx.new(|cx| {
+                InputState::new(window, cx)
+                    .placeholder(crate::t!("status.custom_placeholder"))
+                    .default_value(cur)
+            });
             let sub = cx.subscribe_in(&input, window, |this, input, ev: &InputEvent, _, cx| {
                 if let InputEvent::PressEnter { .. } = ev {
                     let t = input.read(cx).value().trim().to_owned();
@@ -40,7 +47,13 @@ impl PhoenixApp {
 
     pub fn set_custom_status(&mut self, text: Option<String>, cx: &mut Context<Self>) {
         self.people.custom_status = text.clone().map(Into::into);
-        cx.background_spawn(self.backend.set_status(self.presence, text)).detach();
+        let fut = self.backend.set_status(self.presence, text);
+        cx.spawn(async move |this, cx| {
+            if let Err(error) = fut.await {
+                let _ = this.update(cx, |a, cx| a.parity_toast(error.0, cx));
+            }
+        })
+        .detach();
         cx.notify();
     }
 }
@@ -49,7 +62,13 @@ impl StatusHost for PhoenixApp {
     fn set_own_status(&mut self, p: Presence, cx: &mut Context<Self>) {
         self.presence = p;
         let custom = self.people.custom_status.as_ref().map(|s| s.to_string());
-        cx.background_spawn(self.backend.set_status(p, custom)).detach();
+        let fut = self.backend.set_status(p, custom);
+        cx.spawn(async move |this, cx| {
+            if let Err(error) = fut.await {
+                let _ = this.update(cx, |a, cx| a.parity_toast(error.0, cx));
+            }
+        })
+        .detach();
         self.people.close_overlays();
         cx.notify();
     }
@@ -97,6 +116,7 @@ impl StatusViewHost for PhoenixApp {
 
     fn own_activity_card(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
         let me = self.me.id;
-        crate::ui::voice_row::stream_activity_card(self, me, cx.entity(), cx).or_else(|| crate::ui::voice_row::voice_activity_card(self, me, cx.entity()))
+        crate::ui::voice_row::stream_activity_card(self, me, cx.entity(), cx)
+            .or_else(|| crate::ui::voice_row::voice_activity_card(self, me, cx.entity()))
     }
 }

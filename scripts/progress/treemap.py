@@ -293,6 +293,8 @@ def build(theme):
         ("verified in real client", f"{fmt(pct(verified, len(flist)))} ({verified}/{len(flist)})"),
         ("visual parity", f"{fmt(pct(ok_rows, len(applicable)))} ({ok_rows}/{len(applicable)})"),
     ]
+    if "at" in meta:
+        badges.append(("updated", meta["at"]))
     if "proof_compared" in meta:
         badges.append(("compared side by side", fmt(meta["proof_compared"])))
     for left, right in badges:

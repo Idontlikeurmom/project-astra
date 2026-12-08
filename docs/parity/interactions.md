@@ -45,16 +45,16 @@ GIF après (démo, rendu hors écran à ~18 i/s) au changelog du dashboard le 29
 | Salon (`link_TNyK-N`) | `pointer`, y compris sélectionné (le `cursor:default` de `.modeSelected` est sur le conteneur, le lien garde `pointer`) | `pointer` | ✅ |
 | Salon verrouillé `modeLocked_TNyK-N` | `not-allowed` | pas de salon « verrouillé » distinct dans Phoenix | ➖ |
 | Membre `clickable_J1Adu_` | `pointer` au survol | `pointer` | ✅ |
-| Barre d'actions, bouton désactivé `disabled_Z0MHyc` | `default`, opacité .5 | — | ❌ non vérifié |
-| Bouton du compositeur désactivé `disabled_hfM7yP` | `not-allowed`, opacité .5 | — | ❌ non vérifié |
-| Réaction en lecture seule `reactionReadOnly_MmKct8` | `not-allowed` | — | ❌ non vérifié |
+| Barre d'actions, bouton désactivé `disabled_Z0MHyc` | `default`, opacité .5 | publishing an already published announcement: `toolbar.rs`, `cursor_default()` and .5 opacity | ✅ implemented, not live verified |
+| Bouton du compositeur désactivé `disabled_hfM7yP` | `not-allowed`, opacité .5 | disabled Send button: `composer_bars.rs`, `OperationNotAllowed` cursor | ✅ implemented, not live verified |
+| Réaction en lecture seule `reactionReadOnly_MmKct8` | `not-allowed` | `ReactionPill::read_only`, based on `ADD_REACTIONS`; users can still remove their existing reactions | ✅ implemented, not live verified |
 | Élément de menu non interactif / désactivé `nonInteractive_M3qk4j`, `disabled_M3qk4j` | `default` (désactivé : opacité .5, sans pointer-events) | `MenuItem::Disabled` sans `cursor_pointer` | ✅ |
 | Onglet de la boîte de réception sélectionné `selected_6zZYhF` | `default` (désactivé en haut : `not-allowed`) | `default` quand l'onglet est actif (`inbox::tab_bar`) | ✅ corrigé |
-| Case à cocher désactivée `checkboxOption_vTUVyc[data-disabled]` | `not-allowed`, opacité .5 | — | ❌ non vérifié |
+| Disabled checkbox `checkboxOption_vTUVyc[data-disabled]` | `not-allowed`, .5 opacity | `forward::share_row` disables click, uses `OperationNotAllowed` cursor and dims checkbox | ✅ implemented, not live verified |
 | Ancien curseur à poignée `grabber_p3RiOL` | `ew-resize` | le curseur Mana de Phoenix (`marker_slider`) est un rond, `pointer` | ➖ autre composant |
 | Carte produit de la boutique `productCardContainer_UGbKo5` | `pointer` ; `.hovered` : aperçu translateY(-6px) .25s ease, bordure `--border-subtle` .2s, pied (prix ↔ boutons) .25s | aperçu : `states::eased_fade` 250 ms `EASE` (était instantané) ; bordure et pied encore instantanés | ✅ aperçu, ❌ bordure et pied |
 | Carte de la boutique `shopCard_lmQhFf` | `pointer`, `.shopCardAnimation:hover` top -4px (1s), box-shadow .5s | ancienne carte, non utilisée par la page Boutique 2026 de Phoenix | ➖ |
-| Tuile d'appel `tile_7NOr2f` | `pointer`, `inherit` quand inactive | non vérifié | ❌ |
+| Tuile d'appel `tile_7NOr2f` | `pointer`, `inherit` quand inactive | `call_tile.rs`: interactive tile with `cursor_pointer()` | ✅ implemented, not live verified |
 
 ## Vérification
 

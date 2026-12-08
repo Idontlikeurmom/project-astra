@@ -1,6 +1,6 @@
 use gpui::SharedString;
 
-pub const TWEMOJI_BASE: &str = "https://cdn.jsdelivr.net/gh/jdecked/twemoji@16.0.1/assets/72x72";
+pub const TWEMOJI_BASE: &str = "https://cdn.jsdelivr.net/gh/jdecked/twemoji@17.0.3/assets/72x72";
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct CustomEmoji {
@@ -108,6 +108,11 @@ fn table() -> &'static Table {
 }
 
 pub fn unicode_emoji_at(text: &str, i: usize) -> Option<usize> {
+    // This is a byte offset API. Be defensive for callers that pass an offset
+    // obtained outside `char_indices`; slicing at a continuation byte panics.
+    if i >= text.len() || !text.is_char_boundary(i) {
+        return None;
+    }
     let t = table();
     let rest = &text[i..];
     if !rest.chars().next().is_some_and(|c| t.starts.contains(&c)) {

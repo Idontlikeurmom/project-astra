@@ -7,15 +7,15 @@ CDNs. ✅ = matches the measurement, ⚠ = implemented but not compared live, �
 
 | feature | client (measured) | Phoenix | status |
 |---|---|---|---|
-| Image set | The client bundles the Twemoji library pointed at `jdecked/twemoji@16.0.1`; message emoji are `img.emoji` SVGs from its own assets | `media::emoji::TWEMOJI_BASE` = jsDelivr `jdecked/twemoji@16.0.1` 72×72 PNG (was 15.1.0: the 8 Emoji 16.0 emoji 🫩 🫆 🪾 🫜 🪉 🪏 🫟 🇨🇶 were missing) | ✅ |
-| Which sequences become emoji | The client's emoji table has 4027 surrogate keys: the Emoji 16.0 set fully qualified, the same sequences without U+FE0F when they have no ZWJ (`☺` and `☺️`, `#⃣`), the 26 lone regional indicators, the 5 skin tones and `👁‍🗨` | `media::emoji_seqs` (generated from Unicode `emoji-test.txt` 16.0 by `tools/gen_emoji.py`) + the same FE0F-less / lone-indicator / tone rules. Checked offline against the client's 4027 keys: all 4027 found and all map to an existing Twemoji 16.0.1 file; Phoenix adds only `©️ ®️ ™️ ⚧️ 👁️‍🗨️` (the fully qualified forms of keys the client lists without FE0F) | ✅ |
+| Image set | The cached client bundle uses Emoji 16 assets | Phoenix uses jsDelivr `jdecked/twemoji@17.0.3` 72×72 PNGs, including Emoji 17.0 assets and the v17.0.3 fixes | ✅ (release source: https://github.com/jdecked/twemoji/releases/tag/v17.0.3) |
+| Which sequences become emoji | The cached client's inspected table had 4027 Emoji 16 keys | Existing Emoji 16 sequence set plus seven new Emoji 17 single-codepoint emoji, the ballet dancer, and its five skin tones; old FE0F-less, lone-indicator, tone, and `👁‍🗨` support remains | ✅ core additions; ⚠ full Emoji 17 bunny-ear/wrestling tone combinations still need to be synced from the complete Unicode 17 data file |
 | Text symbols stay text | `→ ★ ∞ ✓ ■ ♡` are not in the table: plain text | Before: every code point in U+2190–2BFF / U+2600–27BF was taken for an emoji (2843 false positives: arrows, maths, box drawing, stars…), drew a 404 image with its text fallback at 0.9× and a lone `→` went jumbo. Now longest match against the table only | ✅ |
 | Segmentation | Longest match (ZWJ families, skin tones, tag flags 🏴󠁧󠁢󠁳󠁣󠁴󠁿, keycaps); an unknown ZWJ pair splits into its parts | `media::emoji::unicode_emoji_at`, a trailing FE0F stays with the emoji; `richtext::emoji_ranges` | ✅ (unit tests) |
 | Twemoji file names | FE0F dropped unless the sequence has a ZWJ; the eye in a speech bubble is `1f441-200d-1f5e8` | `twemoji_code` on the fully qualified form, same exception | ✅ |
 | Names, channel names, role group headers | Text in `"gg sans","Noto Sans",…`; Chromium draws the emoji with the system colour font (`fc-match emoji`) | `ui::emoji_text::label` (Noto Color Emoji fallback) | ✅ (unchanged) |
 | Custom status and activity line (member list, user panel) | `customStatusContent_` and the activity text hold `img.emoji` 14px Twemoji, not font glyphs | `emoji_text::status_label`: Unicode and custom emoji as images at 14px | ✅ member list (live DOM); ➖ user panel: the account's own status has no emoji and setting one is a write to the account (same `status_label` code as the member list) |
 | Profile status bubble | CSS (`rmCN9_`): `.statusEmoji_rmCN9_:not(:has(~.statusText_rmCN9_))` 32×32px (emoji-only); `.statusEmoji_rmCN9_:has(~.statusText_rmCN9_)` 16×16px, `margin-inline-end: 4px` (emoji + text) | `emoji_text::status_wrapped`: 32px for emoji-only, 16px + 4px right margin when paired with text (was 19.25px = 1.375em) | ✅ (CSS verified) |
-| Picker data | Emoji 16.0, client database `vnd-emoji.*.js` module 13474 (`emojis`, `emojisByCategory` ranges, `names`, `hasDiversity`): 1932 picker entries | `ui/pickers/emoji_data.rs` generated from that module by `scripts/emoji/gen_emoji_data.mjs <vnd-emoji.js> <out>`: same order and categories, `names[0]` is the shortcode (`:grinning:`, `:thumbsup:`), the other names are aliases, tone support = `hasDiversity` | ✅ |
+| Picker data | Cached client table had 1932 Emoji 16 entries | `phoenix-text::emoji_data` keeps those entries and appends the 8 Emoji 17 base emojis; the generator does the same if its bundle snapshot is older | ✅ Emoji 17 base entries; skin-tone variants use the picker tone selector where supported |
 
 ## Animation
 
@@ -103,7 +103,7 @@ Module `767143` of `web.b63d846b329d6470.js` (`MV` Unicode, `iP`/`ee` custom, `Z
 | CTA: Get Nitro (opens Nitro settings) or Join Server (`joinGuild` then route, guarded write) | `cta_button` | ✅ (join never run in tests) |
 | Guild section: "This emoji is from" / "Get this emoji from", icon 32, name heading-sm, "N Online" • "Join Server" link or "Discoverable Server", else "Invite-only server" | `guild_row` | ✅ |
 | Show More Emoji (discoverable, not joined, >1 emoji): chevron rotated −90° when collapsed, up to 12 other emoji 32 px | `body` | ✅ |
-| Pack emoji (Nitro packs) | no CTA, no pack card | ❌ pack card not built |
+| Pack emoji (Nitro packs) | no CTA; pack card shows pack name and up to 12 emoji images from the source payload | ⚠ implemented; live pack payload not compared |
 | "Learn more" link inside `U6vLcA` | inline `InteractiveText` run, opens Nitro settings | ✅ |
 | Close on scroll (`scrollBehavior: close`) and Escape | `chat_on_scroll`, `close_popouts` | ✅ |
 | Get Nitro button | module 465794: Mana button `variant: expressive`, `NitroWheelIcon`, size sm, icon size map `{sm: "xs"}` = 16 px | ✅ |

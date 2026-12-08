@@ -12,7 +12,7 @@ use crate::tk;
 use crate::toolbar::{CROSSPOSTED, ToolbarButton, ToolbarCaps, ToolbarEvent, ToolbarProps, toolbar_layout};
 
 use phoenix_backend::backend::Backend as _;
-use phoenix_backend::perms::{MANAGE_GUILD, MANAGE_MESSAGES};
+use phoenix_backend::perms::{ADD_REACTIONS, MANAGE_GUILD, MANAGE_MESSAGES};
 
 const PIN_MESSAGES: u64 = 1 << 51;
 
@@ -165,7 +165,16 @@ pub fn normal_pill<H: MessageExtHost>(app: &H, entity: &Entity<H>, msg: &Message
     let fade_key = burst_tip::pill_key(ch, id, r, false);
     let (e, e_hover) = (entity.clone(), entity.clone());
     let (rc, rh) = (r.clone(), r.clone());
+    let guild = guild_of(app, ch);
+    let can_react = guild.map_or(true, |g| {
+        app.backend()
+            .channel_permissions(ch)
+            .map(|perms| phoenix_backend::perms::has_perm(perms, ADD_REACTIONS))
+            .unwrap_or_else(|| app.has_permission(Some(g), ADD_REACTIONS))
+    });
+    let read_only = !r.me && !can_react;
     crate::reactions::ReactionPill::new(ix, r.clone(), fade_key, H::reaction_a11y(&r.emoji, r.count, r.me, false), burst_tip::probe(fade_key))
+        .read_only(read_only)
         .tip(burst_tip::layer(app, entity, msg, r, false))
         .on_hover(move |on, _, cx| burst_tip::on_pill_hover(&e_hover, ch, id, &rh, false, on, cx))
         .on_click(move |window, cx| {
@@ -182,6 +191,14 @@ pub fn burst_pill<H: MessageExtHost>(app: &H, entity: &Entity<H>, msg: &Message,
     let accent = burst::palette(&r.burst_colors, !phoenix_theme::is_light()).map(|p| p.accent);
     let (e_hover, e_click) = (entity.clone(), entity.clone());
     let (rh, rc) = (r.clone(), r.clone());
+    let guild = guild_of(app, ch);
+    let can_react = guild.map_or(true, |g| {
+        app.backend()
+            .channel_permissions(ch)
+            .map(|perms| phoenix_backend::perms::has_perm(perms, ADD_REACTIONS))
+            .unwrap_or_else(|| app.has_permission(Some(g), ADD_REACTIONS))
+    });
+    let read_only = !r.me_burst && !can_react;
     let props = crate::reactions::BurstPillProps {
         channel: ch,
         msg: id,
@@ -191,6 +208,7 @@ pub fn burst_pill<H: MessageExtHost>(app: &H, entity: &Entity<H>, msg: &Message,
         label: H::reaction_a11y(&r.emoji, r.burst_count, r.me_burst, true),
         probe: burst_tip::probe(fade_key),
         tip: burst_tip::layer(app, entity, msg, r, true),
+        read_only,
     };
     crate::reactions::burst_pill(
         props,
@@ -198,7 +216,7 @@ pub fn burst_pill<H: MessageExtHost>(app: &H, entity: &Entity<H>, msg: &Message,
             if changed {
                 burst_tip::on_pill_hover(&e_hover, ch, id, &rh, true, on, cx);
             }
-            if on && let Some(accent) = accent {
+            if on && !read_only && let Some(accent) = accent {
                 let rh = rh.clone();
                 e_hover.update(cx, |_, cx| burst::play(burst::Play { channel: ch, msg: id, token: &rh.emoji, emoji_id: rh.emoji_id, accent, kind: burst::Kind::Hover }, cx));
             }

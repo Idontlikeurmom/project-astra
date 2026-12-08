@@ -1932,4 +1932,12 @@ pub static EMOJI: &[(&str, &str, &str, u8, bool)] = &[
 ("🇸🇯","flag_sj","",7,false),
 ("🇹🇦","flag_ta","",7,false),
 ("🇺🇲","flag_um","",7,false),
+("🫪","distorted_face","anxiety bloated panic shocked surprised vulnerable",0,false),
+("🫯","fight_cloud","argument brawl debate disagreement fight ruckus",0,false),
+("🫈","hairy_creature","bigfoot cryptid forest giant sasquatch yeti",0,false),
+("🧑‍🩰","ballet_dancer","ballet graceful perform twirl",0,true),
+("🫍","orca","marine ocean whale",1,false),
+("🛘","landslide","avalanche danger disaster earthquake mountain mudslide rocks",4,false),
+("🪊","trombone","brass instrument jazz music",5,false),
+("🪎","treasure_chest","gem gold jewels loot money prize silver valuables wealth",5,false),
 ];

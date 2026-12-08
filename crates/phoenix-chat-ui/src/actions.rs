@@ -479,18 +479,10 @@ pub trait ChatActionsHost: ChatStateHost {
             return;
         }
         t.input.update(cx, |s, cx| s.set_value("", window, cx));
-        let fut = self.backend().send_message(id, text, None);
-        cx.spawn(async move |this, cx| {
-            let res = fut.await;
-            let _ = this.update(cx, |this, cx| match res {
-                Ok(m) => this.ca_append_message(m, cx),
-                Err(e) => {
-                    this.chat_mut().error = Some(e.0.into());
-                    cx.notify();
-                }
-            });
-        })
-        .detach();
+        // Use the same nonce-backed optimistic send path as the main composer. Besides
+        // showing the reply immediately, it keeps the payload available for Retry if
+        // the request fails instead of silently losing the cleared thread draft.
+        self.ca_send_optimistic(id, text, None, Vec::new(), None, cx);
     }
 
     fn drop_files(&mut self, paths: Vec<PathBuf>, direct: bool, window: &mut Window, cx: &mut Context<Self>) {

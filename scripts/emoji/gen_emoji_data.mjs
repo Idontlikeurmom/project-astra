@@ -23,5 +23,22 @@ order.forEach((cat, ci) => {
     rows.push(`(${rust(e.surrogates)},${rust(name)},${rust(aliases.join(' '))},${ci},${e.hasDiversity === true})`);
   }
 });
+// Keep newly standardized Emoji 17 entries available even when the cached
+// Discord picker bundle still contains the Emoji 16 table.
+const newer = [
+  ['🫪', 'distorted_face', 'anxiety bloated panic shocked surprised vulnerable', 0, false],
+  ['🫯', 'fight_cloud', 'argument brawl debate disagreement fight ruckus', 0, false],
+  ['🫈', 'hairy_creature', 'bigfoot cryptid forest giant sasquatch yeti', 0, false],
+  ['🧑‍🩰', 'ballet_dancer', 'ballet graceful perform twirl', 0, true],
+  ['🫍', 'orca', 'marine ocean whale', 1, false],
+  ['🛘', 'landslide', 'avalanche danger disaster earthquake mountain mudslide rocks', 4, false],
+  ['🪊', 'trombone', 'brass instrument jazz music', 5, false],
+  ['🪎', 'treasure_chest', 'gem gold jewels loot money prize silver valuables wealth', 5, false],
+];
+for (const row of newer) {
+  if (!rows.some((line) => line.startsWith(`(${rust(row[0])},`))) {
+    rows.push(`(${rust(row[0])},${rust(row[1])},${rust(row[2])},${row[3]},${row[4]})`);
+  }
+}
 fs.writeFileSync(out, `#[rustfmt::skip]\npub static EMOJI: &[(&str, &str, &str, u8, bool)] = &[\n${rows.join(',\n')},\n];\n`);
 console.log(`${rows.length} emoji`);

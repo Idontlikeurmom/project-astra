@@ -19,7 +19,7 @@ pub fn client_source(prefs: &Prefs) -> Option<phoenix_theme::client_theme::Sourc
         Some(v) => preset(v - 1),
         None => match &prefs.synced.custom_theme {
             Some(t) => Some(Source::Custom(t.clone())),
-            None => preset(*prefs.synced.proto.get("client-theme")?),
+            None => Some(prefs.synced.proto.get("client-theme").and_then(|id| preset(*id)).unwrap_or_else(|| preset(22).expect("built-in Astra theme"))),
         },
     }
 }

@@ -10,7 +10,7 @@ WORK="$(mktemp -d)"; trap 'rm -rf "$WORK"' EXIT
 NAME="discord-phoenix-$VERSION-linux-$ARCH"
 
 FHS="$WORK/fhs/usr"
-install -Dm755 "$BIN" "$FHS/bin/discord-phoenix"
+install -Dm755 "$BIN" "$FHS/bin/project-astra"
 install -Dm644 "$HERE/discord-phoenix.desktop" "$FHS/share/applications/discord-phoenix.desktop"
 if [ -f "$ICON" ]; then
   install -Dm644 "$ICON" "$FHS/share/icons/hicolor/512x512/apps/io.github.RoxasYTB.DiscordPhoenix.png"
@@ -59,7 +59,7 @@ if [ "${SKIP_APPIMAGE:-0}" != 1 ]; then
 #!/bin/sh
 HERE="$(dirname "$(readlink -f "$0")")"
 export LD_LIBRARY_PATH="$HERE/usr/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
-exec "$HERE/usr/bin/discord-phoenix" "$@"
+exec "$HERE/usr/bin/project-astra" "$@"
 RUN
   chmod +x "$APPDIR/AppRun"
   chmod -R a+rX "$APPDIR"

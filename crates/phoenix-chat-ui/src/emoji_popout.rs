@@ -25,10 +25,16 @@ pub struct SourceGuild {
 }
 
 #[derive(Clone, Debug, PartialEq)]
+pub struct SourcePack {
+    pub name: SharedString,
+    pub emojis: Vec<CustomEmoji>,
+}
+
+#[derive(Clone, Debug, PartialEq)]
 pub enum Source {
     Guild(SourceGuild),
     Application(SharedString),
-    Pack,
+    Pack(SourcePack),
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -69,7 +75,19 @@ pub fn parse_source(v: &serde_json::Value) -> Option<Source> {
     match v.get("type")?.as_str()? {
         "GUILD" => parse_guild(v.get("guild")?).map(Source::Guild),
         "APPLICATION" => Some(Source::Application(v.get("application")?.get("name")?.as_str()?.to_owned().into())),
-        "PACK" => Some(Source::Pack),
+        "PACK" => {
+            let pack = v.get("pack").filter(|p| p.is_object()).unwrap_or(v);
+            let emojis = pack.get("emojis").and_then(|e| e.as_array()).into_iter().flatten().filter_map(|e| {
+                let id = e.get("id").and_then(|id| id.as_str().and_then(|s| s.parse().ok()).or_else(|| id.as_u64()))?;
+                Some(CustomEmoji {
+                    name: e.get("name")?.as_str()?.to_owned().into(),
+                    id,
+                    animated: e.get("animated").and_then(|x| x.as_bool()).unwrap_or(false),
+                })
+            }).collect();
+            let name = pack.get("name").and_then(|n| n.as_str()).unwrap_or("Nitro Emoji Pack").to_owned().into();
+            Some(Source::Pack(SourcePack { name, emojis }))
+        }
         _ => None,
     }
 }
@@ -429,10 +447,10 @@ fn body<H: PopoutHost>(entity: &Entity<H>, o: &Open) -> AnyElement {
     let discoverable = guild.is_some_and(|g| g.discoverable);
     let (kind, desc) = match &o.source {
         Some(Source::Application(n)) => (Cta::Unavailable, Some(phoenix_i18n::t!("emoji.popout.desc_app", app = n.clone()))),
-        Some(Source::Pack) => (Cta::Unavailable, None),
+        Some(Source::Pack(_)) => (Cta::Unavailable, None),
         _ => (cta(o.premium, o.joined, discoverable), Some(description(o.premium, o.joined, o.from_current, discoverable))),
     };
-    let inline = !o.premium && !o.joined && !discoverable && !matches!(o.source, Some(Source::Application(_)) | Some(Source::Pack));
+    let inline = !o.premium && !o.joined && !discoverable && !matches!(o.source, Some(Source::Application(_)) | Some(Source::Pack(_)));
     let (desc, link) = match desc {
         Some(d) if inline => (None, Some(learn_more(entity, d))),
         d => (d, None),
@@ -440,6 +458,20 @@ fn body<H: PopoutHost>(entity: &Entity<H>, o: &Open) -> AnyElement {
     let top = emoji_section(&o.token, o.name.clone(), desc, link, cta_button(entity, kind, guild.map(|g| g.id)));
     let show_guild = discoverable || (o.joined && !o.from_current) || guild.is_some();
     let mut card = container().child(top);
+    if let Some(Source::Pack(pack)) = &o.source {
+        let emojis = if pack.emojis.is_empty() { o.custom.iter().cloned().collect::<Vec<_>>() } else { pack.emojis.clone() };
+        card = card.child(
+            div().p(z(16.)).bg(c(tok(idx::BACKGROUND_BASE_LOWER)))
+                .child(text(14., 18., FontWeight::MEDIUM, idx::TEXT_SUBTLE, pack.name.clone()).mb(z(8.)))
+                .child(div().flex().flex_wrap().children(emojis.iter().take(12).map(|emoji| {
+                    use phoenix_ui_kit::tooltip::Tipped as _;
+                    let token: SharedString = format!("<{}:{}:{}>", if emoji.animated { "a" } else { "" }, emoji.name, emoji.id).into();
+                    div().mx(z(2.)).my(z(4.)).size(z(32.)).flex_none()
+                        .child(phoenix_media::emoji::emoji_element(&token, f32::from(z(32.))))
+                        .tip_delayed(phoenix_ui_kit::tooltip::Body::Plain(format!(":{}:", emoji.name).into()), phoenix_ui_kit::tooltip::Side::Top, 300)
+                }))),
+        );
+    }
     if let Some(g) = guild.filter(|_| show_guild) {
         let more = !o.joined && discoverable && g.emojis.len() > 1;
         let title = if o.joined { phoenix_i18n::t!("emoji.popout.from") } else { phoenix_i18n::t!("emoji.popout.get_from") };
@@ -555,6 +587,6 @@ mod tests {
         assert_eq!(g.presence, Some(1234));
         assert_eq!(g.icon.as_deref(), Some("https://cdn.discordapp.com/icons/42/ab.webp?size=64"));
         assert_eq!(g.emojis, vec![CustomEmoji { name: "wave".into(), id: 7, animated: true }]);
-        assert_eq!(parse_source(&serde_json::json!({"type": "PACK", "pack": null})), Some(Source::Pack));
+        assert_eq!(parse_source(&serde_json::json!({"type": "PACK", "pack": null})), Some(Source::Pack(SourcePack { name: "Nitro Emoji Pack".into(), emojis: vec![] })));
     }
 }

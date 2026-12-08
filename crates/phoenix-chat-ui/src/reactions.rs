@@ -56,11 +56,12 @@ pub struct ReactionPill {
     tip: Option<gpui::AnyElement>,
     on_hover: HoverCallback,
     on_click: Callback,
+    read_only: bool,
 }
 
 impl ReactionPill {
     pub fn new(ix: usize, reaction: Reaction, fade_key: u64, label: SharedString, probe: gpui::AnyElement) -> Self {
-        Self { ix, reaction, fade_key, label, probe, tip: None, on_hover: Box::new(|_, _, _| {}), on_click: Box::new(|_, _| {}) }
+        Self { ix, reaction, fade_key, label, probe, tip: None, on_hover: Box::new(|_, _, _| {}), on_click: Box::new(|_, _| {}), read_only: false }
     }
 
     pub fn tip(mut self, tip: Option<gpui::AnyElement>) -> Self {
@@ -77,6 +78,11 @@ impl ReactionPill {
         self.on_click = Box::new(f);
         self
     }
+
+    pub fn read_only(mut self, read_only: bool) -> Self {
+        self.read_only = read_only;
+        self
+    }
 }
 
 impl RenderOnce for ReactionPill {
@@ -86,6 +92,7 @@ impl RenderOnce for ReactionPill {
         let hc = high_contrast();
         let label = self.label;
         let (on_hover, on_click) = (self.on_hover, self.on_click);
+        let read_only = self.read_only;
         div()
             .id(("reaction", self.ix))
             .map(|d| phoenix_ui_kit::a11y::named(d, gpui::Role::Button, move || label))
@@ -118,7 +125,8 @@ impl RenderOnce for ReactionPill {
                 .hover(move |s| s.border_color(tk(if hc { idx::BORDER_STRONG } else { idx::REACTION_BORDER_HOVER })))
             })
             .active(|s| s.bg(tk(idx::REACTION_BACKGROUND_ACTIVE)).border_color(tk(idx::REACTION_BORDER_ACTIVE)))
-            .cursor_pointer()
+            .when(read_only, |d| d.cursor_not_allowed())
+            .when(!read_only, |d| d.cursor_pointer())
             .group("reaction")
             .child(self.probe)
             .child(div().my(z(2.)).child(phoenix_media::emoji::emoji_element(&r.emoji, 20.)))
@@ -141,7 +149,7 @@ impl RenderOnce for ReactionPill {
                     on_hover(*on, window, cx);
                 }
             })
-            .on_click(move |_: &ClickEvent, window, cx| on_click(window, cx))
+            .when(!read_only, |d| d.on_click(move |_: &ClickEvent, window, cx| on_click(window, cx)))
     }
 }
 
@@ -154,11 +162,12 @@ pub struct BurstPillProps {
     pub label: SharedString,
     pub probe: gpui::AnyElement,
     pub tip: Option<gpui::AnyElement>,
+    pub read_only: bool,
 }
 
 pub fn burst_pill(p: BurstPillProps, on_hover: impl Fn(bool, bool, &mut Window, &mut App) + 'static, on_click: impl Fn(&mut Window, &mut App) + 'static) -> AnyElement {
     use crate::burst;
-    let BurstPillProps { channel: ch, msg: id, ix, reaction, fade_key, label, probe, tip } = p;
+    let BurstPillProps { channel: ch, msg: id, ix, reaction, fade_key, label, probe, tip, read_only } = p;
     let r = &reaction;
     let hc = high_contrast();
     let pal = burst::palette(&r.burst_colors, !is_light());
@@ -206,7 +215,8 @@ pub fn burst_pill(p: BurstPillProps, on_hover: impl Fn(bool, bool, &mut Window, 
         .items_center()
         .gap(z(6.))
         .border_1()
-        .cursor_pointer()
+        .when(read_only, |d| d.cursor_not_allowed())
+        .when(!read_only, |d| d.cursor_pointer())
         .child(probe)
         .children(pal.map(|p| burst::glow(p.accent_rgba(0.35))))
         .map(|d| match shake {
@@ -230,7 +240,7 @@ pub fn burst_pill(p: BurstPillProps, on_hover: impl Fn(bool, bool, &mut Window, 
             }
             on_hover(*on, changed, window, cx);
         })
-        .on_click(move |_, window, cx| on_click(window, cx));
+        .when(!read_only, |d| d.on_click(move |_, window, cx| on_click(window, cx)));
     match shake {
         Some((dx, dy, _)) => pill.left(z(dx)).top(z(dy)).into_any_element(),
         None => pill.into_any_element(),

@@ -213,7 +213,17 @@ fn send_with(s: &Arc<super::Session>, force: bool) {
     let gate = SENT.lock().gate(&p, force, Instant::now());
     match gate {
         Gate::Send => {
-            let _ = s.gateway.send(GatewayCommand::UpdatePresence(p));
+            let sent = p.clone();
+            if let Err(error) = s.gateway.send(GatewayCommand::UpdatePresence(p)) {
+                tracing::warn!(%error, "could not queue gateway presence update");
+                // `gate` reserves the payload before sending so concurrent updates
+                // are deduplicated. If the gateway queue is closed, don't keep a
+                // reservation that makes later identical status updates disappear.
+                let mut state = SENT.lock();
+                if state.last.as_ref() == Some(&sent) {
+                    state.last = None;
+                }
+            }
         }
         Gate::Skip => {}
         Gate::Wait(d) => {

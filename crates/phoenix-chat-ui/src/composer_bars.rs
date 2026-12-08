@@ -279,5 +279,5 @@ pub fn send_button<H: 'static>(can_send: bool, on_send: fn(&mut H, &mut gpui::Wi
                 .tooltip(phoenix_ui_kit::tooltip::tip(phoenix_i18n::t!("menu.send_message")))
                 .on_click(cx.listener(move |a, _, w, cx| on_send(a, w, cx)))
         })
-        .when(!can_send, |b| b.cursor(gpui::CursorStyle::OperationNotAllowed))
+        .when(!can_send, |b| b.opacity(0.5).cursor(gpui::CursorStyle::OperationNotAllowed))
 }

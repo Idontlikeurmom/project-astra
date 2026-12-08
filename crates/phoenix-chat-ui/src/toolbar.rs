@@ -254,7 +254,7 @@ pub fn toolbar(p: ToolbarProps, on_event: impl Fn(ToolbarEvent, &mut Window, &mu
             B::Publish if p.crossposted => tool_button("tb-publish", id.0, phoenix_theme::icons::path("megaphone"), 20.)
                 .tip(phoenix_i18n::t!("tb.published"))
                 .opacity(0.5)
-                .cursor_not_allowed()
+                .cursor_default()
                 .into_any_element(),
             B::Publish => tool_button("tb-publish", id.0, phoenix_theme::icons::path("megaphone"), 20.).tip(phoenix_i18n::t!("tb.publish")).on_click(fire(|| ToolbarEvent::Publish)).into_any_element(),
             B::Delete => {

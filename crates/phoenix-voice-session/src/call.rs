@@ -649,9 +649,12 @@ impl VoiceManager {
             return Ok(());
         }
         st.region = channel.and_then(|c| cache.channel(Snowflake(c))).and_then(|c| c.rtc_region.clone());
+        let prev = st.target;
+        let prev_server = st.server.clone();
         stop(&mut st);
         let Some(ch) = channel else {
-            if let Some(t) = begin_join(&mut st, None) {
+            let left = begin_join(&mut st, None).or(prev);
+            if let Some(t) = left {
                 gw.update_voice_state(t.guild.map(Snowflake), None, st.muted, st.deafened).map_err(|e| e.to_string())?;
             }
             ui(emit, VoiceUiEvent::Status(VoiceStatus::Idle));
@@ -659,6 +662,11 @@ impl VoiceManager {
         };
         let guild = cache.channel(Snowflake(ch)).and_then(|c| c.guild_id).map(|g| g.0);
         begin_join(&mut st, Some(Target { guild, channel: ch }));
+        // A channel move inside the same guild can reuse the existing voice server.
+        // Keep it as a fallback so we can connect even if no fresh VOICE_SERVER_UPDATE arrives.
+        if guild.is_some() && prev.map(|t| t.guild) == Some(guild) && prev_server.is_some() {
+            st.server = prev_server;
+        }
         gw.update_voice_state(guild.map(Snowflake), Some(Snowflake(ch)), st.muted, st.deafened).map_err(|e| e.to_string())?;
         ui(emit, VoiceUiEvent::Status(VoiceStatus::AwaitingEndpoint));
         Ok(())
@@ -1907,6 +1915,26 @@ mod voice_state_tests {
         assert_eq!(st.target, Some(B));
         assert!(st.session_id.is_some() && st.server.is_some() && st.running.is_none());
     }
+
+    #[test]
+    fn switching_channels_in_same_guild_restarts_target() {
+        let a2 = Target { guild: Some(10), channel: 101 };
+        let mut st = State { target: Some(A), session_id: Some("s".into()), server: Some(("eu".into(), "t".into())), ..Default::default() };
+        let step = on_voice_state(&mut st, own_voice_state(a2, false, true, Some(10), Some(101)), "s2");
+        assert_eq!(step, Step::Restart);
+        assert_eq!(st.target, Some(a2));
+        assert_eq!(st.session_id.as_deref(), Some("s2"));
+        assert_eq!(on_server_update(&mut st, Some(10), Some(101), Some("eu2"), "tok2", false), Step::Restart);
+        assert_eq!(st.server.as_ref().map(|s| s.0.as_str()), Some("eu2"));
+    }
+
+    #[test]
+    fn same_guild_server_update_without_endpoint_waits() {
+        let mut st = State { target: Some(A), session_id: Some("s".into()), server: Some(("eu".into(), "t".into())), ..Default::default() };
+        assert_eq!(on_server_update(&mut st, Some(10), Some(100), None, "", true), Step::AwaitEndpoint);
+        assert_eq!(st.server, None);
+    }
+
     const A2: Target = Target { guild: Some(10), channel: 101 };
 
     #[derive(Default)]

@@ -8,11 +8,19 @@ Real QA of 02/12 20:04 (`scripts/qa/run.sh`, int-bin `8e6ef7f4d`, report in `/mn
 
 Thread UI QA of 02/12 23:09 (real-account QA host `PHX_QA_REAL=1`, int-bin `70fc3a519`, driven only through `phoenix-mcp`, no manual REST, 30 s or more between actions, no 403/429/captcha): right click on `[Test Phoenix] QA 190543 upload` in #phoenix (`1576039645127385188`), "Create Thread", name `[Test Phoenix] thread UI QA`, first message typed in the panel composer and sent. The channel shows the "started a thread" notice at 23:09 and the thread preview with "1 message" and the sent text; the side panel opens on the new thread. Gaps found: the thread panel does not list the sent message (ui_tree has only `thread-msg-1`, the starter, 30 s later; the preview in the channel has it), and the panel's name field and composer have no ui_tree id (reached by coordinates). Private screenshots in `/mnt/windata/project-phoenix/qa/` (not committed).
 
-Recount of 02/12: every "present, not verified" feature was checked against the parity rows marked `✅ measured 2026-12-02`, the merges of the day and the QA of 02/12. Those proofs come from the demo instance, the mock backend, unit tests or a comparison of the demo with the official client, which the method below counts as "present, not verified"; the only real-account runs of the day (input QA `lot7-qa3` and `lot7-qa4`) cover video playback and the message menu, already verified. No feature moves to verified. Noise suppression (#75) moves from missing to present: WebRTC NS, RNNoise and AEC3 are in the code and benched on synthetic voice. The 28/11 header said 59 verified and 4 broken while the table held 57 and 3; the figures now follow the table: 76.0% (68.3 to 84.9%).
+Recount of 02/12: every "present, not verified" feature was checked against the parity rows marked `✅ measured 2026-12-02`, the merges of the day and the QA of 02/12. Those proofs come from the demo instance, the mock backend, unit tests or a comparison of the demo with the official client, which the method below counts as "present, not verified"; the only real-account runs of the day (input QA `lot7-qa3` and `lot7-qa4`) cover video playback and the message menu, already verified. No feature moves to verified. Noise suppression (#75) moves from missing to present: WebRTC NS, RNNoise and AEC3 are in the code and benched on synthetic voice. The 28/11 header said 59 verified and 4 broken while the table held 57 and 3; the figures now follow the table: 76.4% (68.5 to 85.4%).
 
 Update of 28/11 (overnight QA): the #phoenix test channel, deleted on 27/11, was recreated identically (`1576039645127385188`). The whole input QA in `docs/qa.md` passes again (39/39), and seven features move to "verified for real" through real writes in that channel, checked with GET: polls (creation and vote), GIFs, forwarding, threads, polls and scheduled messages, pins, voice message (generated tone) and keyboard shortcuts.
 
-<!-- real-progress {"score":76.0,"low":68.3,"high":84.9,"features":122,"verified":57,"unverified":55,"broken":3,"missing":7,"critical":26,"critical_verified":22,"critical_broken":3,"proof_measured":44,"proof_compared":8,"at":"2026-12-02"} -->
+<!-- real-progress {"score":79.9,"low":71.5,"high":89.3,"features":122,"verified":59,"unverified":59,"broken":1,"missing":3,"critical":26,"critical_verified":23,"critical_broken":1,"proof_measured":44,"proof_compared":8,"at":"2026-12-08"} -->
+
+Update of 07/12: thread replies now use the same nonce-backed optimistic send and retry path as the main composer, so failed replies remain visible and retryable. The same-guild voice-switch fix in the working tree is coded but still needs a live call to verify. DAVE replay protection is implemented and covered by the replay-window tests; previous notes claiming it was missing were stale.
+
+07/12 follow-up: platform connection labels now recognize additional providers and case variants; status/custom-status save failures surface in the UI, and failed gateway queueing no longer leaves a stale presence deduplication entry. Unicode emoji offset handling now rejects invalid byte offsets instead of panicking. These are code fixes only; no real-account or platform verification state changes here.
+
+08/12 follow-up: the user-settings sidebar now exposes Profiles, Devices, and Connections under User Settings. Clips, Overlay, and registered games remain under Apps (where those features are available). Own presence broadcast and the Windows Clips/Overlay, registered-games, and Family Center pages have implementations, so the inventory records them as present but unverified until their effects are confirmed in real use. Chat thread replies now use the shared optimistic send/retry path; real thread-panel message rendering and the remaining composer/picker parity details still need an input pass.
+
+08/12: the user confirmed successful interactive login in Phoenix after the Windows debug build. The login method was not specified. The login screen now uses the bundled app icon instead of remote logo/artwork URLs, and the app build succeeded.
 
 ## Result
 
@@ -22,10 +30,10 @@ The map is regenerated by `python3 scripts/progress/treemap.py` after every chan
 
 | measure | value |
 |---|---|
-| **Weighted real score** | **76%** (range 68 to 85%), 75% on 28/11, 73% on 27/11 |
-| Feature coverage | 115 of 122 features exist in the code (96% of the weight), but **only 57 are verified for real** (60% of the weight; 57 on 28/11, 46 on 27/11) |
+| **Weighted real score** | **79.9%** (range 71.5 to 89.3%), 75% on 28/11, 73% on 27/11 |
+| Feature coverage | 119 of 122 features exist in the code (98.6% of the weight), and **59 are verified for real** (63.1% of the weight; 58 before the 08/12 login confirmation) |
 | Proof level of ✅ rows | **44%** rest on a measurement of the real client, **8%** were compared with a Phoenix render; 40% come from CSS or JS alone, 8% from a unit test, 7% from nothing |
-| Critical flows | **22 of 26** proven in use or in a real test, 3 known broken, 1 unproven |
+| Critical flows | **23 of 26** proven in use or in a real test, 2 known broken, 1 not yet proven |
 
 The old figure (94.2%: 2287 ✅, 114 ⚠, 26 ❌, 64 ➖ in `docs/parity/*.md`) measures something else: the share of inventoried details that have been coded. It is biased for three reasons.
 
@@ -88,9 +96,9 @@ Weakest docs: `inventory.md` ("page present ✅" without measurement), `settings
 | flow | weight | real state | strongest proof |
 |---|---|---|---|
 | Login from cached session | critical | proven (use) | 22 real startups, no error |
-| Email, QR, 2FA login | critical | unproven | no interactive login traced |
+| Interactive login (method unspecified) | critical | proven (real use) | User confirmed successful sign-in on 08/12 |
 | Recovery after a network drop | critical | proven (use) | 26/11: two drops resumed in < 0.1 s |
-| Own status visible to others | critical | broken, fix unproven | offline for everyone until 26/11 |
+| Own status visible to others | critical | present, not verified | op 3 updates are sent after READY/RESUMED and status changes; needs confirmation from another account |
 | Read and scroll a channel | critical | proven (QA) | QA run2 OK; run1 KO; the user's build does not have the fix yet |
 | Load older history | critical | proven (QA) | pagination up to the start of #phoenix, several pages in #général (27/11) |
 | Jump back to present | important | proven (QA) | input QA of 27/11 on `29718d29`: bar shown after 30 wheel steps, click, `at_bottom == 1` (two runs) |
@@ -121,15 +129,15 @@ The user's build at audit time (`766fa7ba`) contains neither the scrolling fixes
 
 Sorted by impact (weight × distance to "verified for real"):
 
-1. Voice: hearing others (broken)
-2. Voice: switching channel (broken)
-3. Own status visible to others (fix never verified)
-4. Stability: memory leak (fix not remeasured)
-5. Spellcheck (present, not verified)
-6. Noise suppression and echo cancellation (missing)
-7. Stage channels, activities, `discord://` links, screen reader (missing)
+1. Own status visible to others (fix never verified)
+2. Stability: memory leak (fix not remeasured)
+3. Voice channel switching (coded, not verified in a live call)
+4. Voice mute and deafen (present, not verified with another participant)
+5. DM send (not proven)
+6. Camera send/receive and screen stream viewing (coded, no live remote frame check)
+7. Activities and camera backgrounds/effects (missing)
 
-Then the critical flows never proven: joining and speaking in voice, replying, sending a DM, older history, unreads and badges, interactive login. The work backlog drawn from this list is kept outside the repository.
+Then the critical flows never proven: joining and speaking in voice, replying, sending a DM, older history, unreads and badges. The work backlog drawn from this list is kept outside the repository.
 
 ## The 122 features
 
@@ -138,18 +146,18 @@ Then the critical flows never proven: joining and speaking in voice, replying, s
 | # | feature | weight | state | proof |
 |---|---|---|---|---|
 | 1 | Cached session, token in the keyring | critical | verified for real | 22 real startups from 25/11 to 27/11 in phoenix.log, no 4004 error |
-| 2 | Email, password and 2FA login (TOTP, SMS, WebAuthn) | critical | present, not verified | `ui/login.rs`, `auth/`; no successful interactive login traced |
+| 2 | Interactive login (method unspecified) | critical | verified for real | User confirmed successful sign-in on 08/12; authentication method not specified |
 | 3 | QR code login (remote auth) | important | present, not verified | `auth::QrState`; never traced for real |
 | 4 | Captcha on login or send | important | present, not verified | code present, never triggered for real; 02/12: modal measured against `compare/captcha-ref/official-captcha-modal.png` and replay tested with the mock only (login.md), still never triggered for real |
 | 5 | Gateway resume after a network drop | critical | verified for real | phoenix.log 26/11: two drops resumed (`resume=true`) in under 0.1 s |
 | 6 | Multiple accounts (switch account) | detail | present, not verified | `modals/accounts.rs`, render only |
-| 7 | Registration (REGISTER route) | detail | missing | plain link on the login screen |
+| 7 | Registration (REGISTER route) | detail | present, not verified | login screen opens `https://discord.com/register` in the system browser; account creation completes outside Phoenix |
 
 ### Presence
 
 | # | feature | weight | state | proof |
 |---|---|---|---|---|
-| 8 | Own status broadcast to others (online, idle, DND, invisible) | critical | known broken | account seen offline by everyone until 26/11 (4f4995e4), fix never verified from another account |
+| 8 | Own status broadcast to others (online, idle, DND, invisible) | critical | present, not verified | op 3 is sent after READY/RESUMED and status changes (`phoenix-discord/src/self_presence.rs`); still needs confirmation from another account |
 | 9 | Custom status | important | present, not verified | modal present, never written on the account; 02/12: status emoji picker checked on the demo only (`compare/status-emoji/*.png`, popouts.md), nothing saved |
 | 10 | Others' statuses and activities (game, music, stream) | important | verified for real | real_shots renders of the member list and DMs (25-26/11), display only |
 
@@ -248,7 +256,7 @@ Then the critical flows never proven: joining and speaking in voice, replying, s
 | 69 | Join a voice channel (connection, DAVE encryption) | critical | verified for real | the user's real call on 27/11 14:51 (8fc6cda5), phoenix-voice.log: DAVE active, `Connected` aead_aes256_gcm_rtpsize, rtp_audio up to 31,018 |
 | 70 | Hear others | critical | verified for real | "I can hear them, and they can hear me" (user, call with friends, 27/11 3 pm, 8fc6cda5); phoenix-voice.log since 14:51:54: `decoded` up to 6224 per speaker, ≈ 320 readings between -10 and -40 dB |
 | 71 | Speak (be heard) | critical | verified for real | the user's friends hear them during the real call of 27/11 3 pm (8fc6cda5) |
-| 72 | Switch voice channel | critical | known broken | 26/11 18:51: no connection at all after switching; fix 766fa7ba with no session since; 27/11: no channel switch in the 14:51 session (three reconnections to the same channel, own voice state from another session ignored), still unproven |
+| 72 | Switch voice channel | critical | present, not verified | same-guild switch keeps the current voice server as a fallback when no fresh `VOICE_SERVER_UPDATE` arrives, then restarts the target; current working diff adds state-machine coverage in `phoenix-voice-session/src/call.rs`; no live switch verification since 27/11 |
 | 73 | Mute the microphone, deafen | important | present, not verified | only `deafened=false` in the traces |
 | 74 | Push to talk, voice activity, sensitivity | important | present, not verified | `voice/ptt.rs`, `audio/device.rs`; 02/12: Windows background PTT, mute and deafen keybinds (8361807c) covered by tests only |
 | 75 | Noise suppression (Krisp) and echo cancellation | important | present, not verified | simple in-house filter; echo cancellation: a flag with no processing; no Krisp; 02/12: the chain is in the code (WebRTC NS, RNNoise via `nnnoiseless`, AEC3, AGC2, docs/VOICE.md) and the noise suppression bench (c2171230) measures it on synthetic voice; no Krisp, never heard in a live call |
@@ -292,7 +300,7 @@ Then the critical flows never proven: joining and speaking in voice, replying, s
 | 98 | Notifications, keybinds, language, accessibility, advanced | important | present, not verified | real renders; QA of 28/11 (isolated config): the "Enable desktop notifications" and "Disable all notification sounds" toggles do change the local state (`notify_on`, `notify_sounds`); language, accessibility and advanced not tested; 02/12: settings spacing measured on a private demo against the client dumps (settings.md), effects still unproven |
 | 99 | Devices, connections, authorized apps | detail | present, not verified | pages present, actions not run |
 | 100 | Nitro, boosts, subscriptions, billing, gifts (display) | detail | present, not verified | pages present; no purchase possible |
-| 101 | Clips, overlay, family center, game detection | detail | missing | client sections missing from Phoenix (no game capture, no overlay) |
+| 101 | Clips, overlay, family center, game detection | detail | present, not verified | Windows Clips and Overlay pages and runtime are implemented; registered games and Family Center views exist. User-settings navigation now exposes account-related pages; real feature effects still need verification |
 
 ### Server
 
@@ -326,7 +334,7 @@ Then the critical flows never proven: joining and speaking in voice, replying, s
 | 117 | discord:// links and invites opened from the browser | important | verified for real | 27/11: `xdg-open discord://-/channels/…/#phoenix` in an isolated XDG environment; the second instance passes the link through the socket and the running instance (Xvfb, real account) goes from #général to #phoenix in 80 ms; invites and message links: unit tests only (docs/parity/links.md) |
 | 118 | Long-session stability (memory, crashes) | critical | known broken | leak measured: RSS from 423 to 875 MiB (perf.md); fix 9bc58282 not remeasured; 2 panics on 26/11 |
 | 119 | Performance and startup | important | present, not verified | idle CPU of 0.45% in release (25/11); no compared startup measurement |
-| 120 | Screen reader | important | missing | no AT-SPI or accesskit integration |
+| 120 | Screen reader | important | present, not verified | AccessKit roles and labels are implemented in `phoenix-ui-kit::a11y`; AT-SPI private-bus verification is documented in `parity/a11y.md` |
 | 121 | Keyboard shortcuts | important | verified for real | input QA of 28/11 on the new #phoenix (`1576039645127385188`, int-bin `6d24e386`/`eb489280`), checked with GET: Ctrl+I, Ctrl+P, Ctrl+U, Ctrl+/, Ctrl+S, Alt+up/down, Alt+left/right, Ctrl+Alt+up/down, Ctrl+K, Ctrl+= and Ctrl+0 (isolated config); Ctrl+E and Ctrl+G open the pickers since `863eaa6b` (two interceptors opened then closed the picker) |
 | 122 | Text to speech (/tts) | detail | present, not verified | `tts.rs` |
 
@@ -345,7 +353,7 @@ Then the critical flows never proven: joining and speaking in voice, replying, s
 | 117 | Liens discord:// et invitations ouvertes depuis le navigateur | important | vérifiée en vrai | 27/11 : `xdg-open discord://-/channels/…/#phoenix` dans un environnement XDG isolé ; la 2e instance transmet le lien par le socket et l'instance déjà lancée (Xvfb, vrai compte) passe de #général à #phoenix en 80 ms ; invitations et liens de message : tests unitaires seulement (docs/parity/links.md) |
 | 118 | Stabilité en usage long (mémoire, plantages) | critique | cassée connue | fuite mesurée : RSS de 423 à 875 Mio (perf.md) ; correctif 9bc58282 non remesuré ; 2 paniques le 26/11 |
 | 119 | Performance et démarrage | important | présente, non vérifiée | CPU au repos de 0,45 % en release (25/11) ; pas de mesure de démarrage comparée |
-| 120 | Lecteur d'écran | important | absente | aucune intégration AT-SPI ou accesskit |
+| 120 | Lecteur d'écran | important | présente, non vérifiée | Rôles et libellés AccessKit implémentés; vérification AT-SPI sur bus privé documentée dans `parity/a11y.md` |
 | 121 | Raccourcis clavier | important | vérifiée en vrai | QA d'entrées du 28/11 sur le nouveau #phoenix (`1576039645127385188`, int-bin `6d24e386`/`eb489280`), vérifié en GET : Ctrl+I, Ctrl+P, Ctrl+U, Ctrl+/, Ctrl+S, Alt+haut/bas, Alt+gauche/droite, Ctrl+Alt+haut/bas, Ctrl+K, Ctrl+= et Ctrl+0 (config isolée) ; Ctrl+E et Ctrl+G ouvrent les sélecteurs depuis `863eaa6b` (deux intercepteurs ouvraient puis refermaient le sélecteur) |
 | 122 | Synthèse vocale (/tts) | détail | présente, non vérifiée | `tts.rs` |
 

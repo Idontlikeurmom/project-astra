@@ -105,7 +105,7 @@ mod tests {
 
     #[test]
     fn table_is_sane() {
-        assert_eq!(EMOJI.len(), 1932);
+        assert_eq!(EMOJI.len(), 1940);
         assert_eq!(glyph(0), "😀");
         assert_eq!(shortcode(0), "grinning");
         assert_eq!(index_of("👍").map(shortcode), Some("thumbsup"));

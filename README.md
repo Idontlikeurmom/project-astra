@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="packaging/icons/discord-phoenix.png" width="128" height="128" alt="Discord Phoenix icon">
+  <img src="packaging/icons/discord-phoenix.png" width="128" height="128" alt="Project Astra icon">
 </p>
 
-<h1 align="center">Discord Phoenix</h1>
+<h1 align="center">Project Astra</h1>
 
 <p align="center">
   A native Discord desktop client written in Rust and rendered on the GPU with <a href="https://gpui.rs">GPUI</a>.<br>
@@ -20,7 +20,7 @@
 <p align="center"><b><a href="https://discord.gg/uF3wtckHkN">Join the community on Discord</a></b></p>
 
 > [!WARNING]
-> **Discord Phoenix is not affiliated with, endorsed by, or sponsored by Discord Inc.**
+> **Project Astra is not affiliated with, endorsed by, or sponsored by Discord Inc.**
 > "Discord" and the Discord logo are trademarks of Discord Inc. This is an independent, unofficial project.
 > Third-party clients are not permitted by Discord's Terms of Service, and using one can lead to your
 > account being limited or terminated. You use this software at your own risk.

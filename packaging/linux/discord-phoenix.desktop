@@ -1,13 +1,13 @@
 [Desktop Entry]
 Type=Application
 Version=1.0
-Name=Discord Phoenix
+Name=Project Astra
 GenericName=Chat Client
 Comment=Unofficial native Discord client (not affiliated with Discord Inc.)
-Exec=discord-phoenix %U
+Exec=project-astra %U
 Icon=io.github.RoxasYTB.DiscordPhoenix
 Terminal=false
 Categories=Network;InstantMessaging;Chat;
 Keywords=chat;voice;messaging;
 MimeType=x-scheme-handler/discord;
-StartupWMClass=discord-phoenix
+StartupWMClass=project-astra

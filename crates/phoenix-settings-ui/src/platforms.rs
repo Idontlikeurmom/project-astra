@@ -1,5 +1,5 @@
 pub fn platform_label(kind: &str) -> &'static str {
-    match kind {
+    match kind.trim().to_ascii_lowercase().as_str() {
         "riotgames" => "Riot Games",
         "battlenet" => "Battle.net",
         "bluesky" => "Bluesky",
@@ -26,56 +26,66 @@ pub fn platform_label(kind: &str) -> &'static str {
         "tiktok" => "TikTok",
         "leagueoflegends" => "League of Legends",
         "skype" => "Skype",
+        "mastodon" => "Mastodon",
+        "playstation-stg" => "PlayStation Network",
         _ => "Connection",
     }
 }
 
 pub fn shows_activity(kind: &str) -> bool {
-    matches!(kind, "spotify" | "xbox" | "playstation" | "playstation-stg" | "crunchyroll")
+    matches!(kind.trim().to_ascii_lowercase().as_str(), "spotify" | "xbox" | "playstation" | "playstation-stg" | "crunchyroll")
 }
 
 pub fn syncs_friends(kind: &str) -> bool {
-    matches!(kind, "facebook" | "contacts")
+    matches!(kind.trim().to_ascii_lowercase().as_str(), "facebook" | "contacts")
 }
 
 pub fn has_metadata(kind: &str) -> bool {
-    matches!(kind, "reddit" | "steam" | "letterboxd" | "bluesky" | "twitter" | "mastodon" | "ebay" | "paypal" | "tiktok")
+    matches!(kind.trim().to_ascii_lowercase().as_str(), "reddit" | "steam" | "letterboxd" | "bluesky" | "twitter" | "x" | "mastodon" | "ebay" | "paypal" | "tiktok")
 }
 
 pub fn platform_kind(label: &str) -> &'static str {
-    match label {
-        "Riot Games" | "League of Legends" => "riotgames",
-        "Battle.net" => "battlenet",
-        "Bluesky" => "bluesky",
-        "Letterboxd" => "letterboxd",
-        "PayPal" => "paypal",
-        "Reddit" => "reddit",
-        "Steam" => "steam",
-        "X" => "twitter",
-        "eBay" => "ebay",
-        "Crunchyroll" => "crunchyroll",
-        "PlayStation Network" => "playstation",
-        "Spotify" => "spotify",
-        "Xbox" => "xbox",
-        "Amazon Music" => "amazon-music",
-        "Bungie.net" => "bungie",
-        "Domain" => "domain",
-        "Epic Games" => "epicgames",
-        "Facebook" => "facebook",
-        "GitHub" => "github",
-        "Roblox" => "roblox",
-        "Twitch" => "twitch",
-        "YouTube" => "youtube",
+    match label.trim().to_ascii_lowercase().as_str() {
+        "riot games" | "league of legends" | "riotgames" | "leagueoflegends" => "riotgames",
+        "battle.net" | "battlenet" => "battlenet",
+        "bluesky" => "bluesky",
+        "letterboxd" => "letterboxd",
+        "paypal" => "paypal",
+        "reddit" => "reddit",
+        "steam" => "steam",
+        "x" | "twitter" => "twitter",
+        "ebay" => "ebay",
+        "crunchyroll" => "crunchyroll",
+        "playstation network" | "playstation" => "playstation",
+        "playstation network (staging)" | "playstation-stg" => "playstation-stg",
+        "spotify" => "spotify",
+        "xbox" => "xbox",
+        "amazon music" | "amazon-music" => "amazon-music",
+        "bungie.net" | "bungie" => "bungie",
+        "domain" => "domain",
+        "epic games" | "epicgames" => "epicgames",
+        "facebook" => "facebook",
+        "github" => "github",
+        "roblox" => "roblox",
+        "twitch" => "twitch",
+        "youtube" => "youtube",
+        "instagram" => "instagram",
+        "tiktok" => "tiktok",
+        "skype" => "skype",
+        "mastodon" => "mastodon",
         _ => "",
     }
 }
 
 pub fn own_flow(kind: &str) -> bool {
-    matches!(kind, "crunchyroll" | "xbox" | "playstation" | "playstation-stg" | "domain" | "bluesky" | "mastodon")
+    matches!(
+        platform_kind(kind),
+        "crunchyroll" | "xbox" | "playstation" | "playstation-stg" | "domain" | "bluesky" | "mastodon"
+    )
 }
 
 pub fn authorize_path(kind: &str) -> Option<String> {
-    let kind = if kind == "leagueoflegends" { "riotgames" } else { kind };
+    let kind = platform_kind(kind);
     (!kind.is_empty() && !own_flow(kind)).then(|| format!("/connections/{kind}/authorize?"))
 }
 
