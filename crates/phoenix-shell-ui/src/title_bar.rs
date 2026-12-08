@@ -1,4 +1,4 @@
-use gpui::{Context, IntoElement, ParentElement, SharedString, Styled, div, prelude::*};
+﻿use gpui::{Context, IntoElement, ParentElement, SharedString, Styled, div, prelude::*};
 use phoenix_theme::{c, generated::idx, m, tok, z, zoom};
 use phoenix_ui_kit::{
     icon::{Icon, icon},
@@ -127,7 +127,7 @@ pub fn win_buttons<V: 'static>(cx: &mut Context<V>, on_close: fn(&mut V, &mut gp
             .aria_label(label)
             .group(id)
             .when(cfg!(windows), |d| d.window_control_area(area))
-            .size(z(m::TITLE_BAR_H))
+            .w(z(m::TITLE_BAR_H)).h(z(m::TITLE_BAR_H - 10.))
             .flex_none()
             .flex()
             .items_center()
@@ -241,3 +241,4 @@ mod tests {
         assert_eq!(title_max_w(640.), 320.);
     }
 }
+
