@@ -1,4 +1,4 @@
-<p align="center">
+﻿<p align="center">
   <img src="packaging/icons/discord-phoenix.png" width="128" height="128" alt="Project Astra icon">
 </p>
 
@@ -10,255 +10,87 @@
 </p>
 
 <p align="center">
-
-  <a href="https://github.com/Idontlikeurmom/project-astra/releases"><img src="https://img.shields.io/github/v/release/RoxasYTB/project-phoenix?include_prereleases&label=release" alt="Latest release"></a>
-  <img src="https://img.shields.io/badge/license-Apache--2.0%20OR%20MIT-blue" alt="License: Apache-2.0 OR MIT">
   <img src="https://img.shields.io/badge/status-beta-orange" alt="Status: beta">
+  <img src="https://img.shields.io/badge/license-Apache--2.0%20OR%20MIT-blue" alt="License: Apache-2.0 OR MIT">
+  <img src="https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20macOS-4c7bd9" alt="Platforms">
 </p>
-
 
 > [!WARNING]
 > **Project Astra is not affiliated with, endorsed by, or sponsored by Discord Inc.**
 > "Discord" and the Discord logo are trademarks of Discord Inc. This is an independent, unofficial project.
 > Third-party clients are not permitted by Discord's Terms of Service, and using one can lead to your
-> account being limited or terminated. You use this software at your own risk.
+> account being limited or terminated. Use this software at your own risk.
 
+## Progress
 
-## Why
+Project Astra is in active beta. Progress is tracked against real Discord client behavior (not just "code exists").
 
-The official desktop client is a web application shipped inside Electron. Discord Phoenix reimplements it
-as a native application with the goals of:
+- Source of truth: [`docs/PROGRESS.md`](docs/PROGRESS.md)
+- Parity notes/checklists: [`docs/parity/`](docs/parity) and [`docs/TODO_1TO1.md`](docs/TODO_1TO1.md)
 
-- **Looking and behaving like the official client**, so there is nothing new to learn.
-- **Using far less memory and CPU**, by rendering with the GPU and keeping only what is on screen alive.
-- **Reliable audio/video.** Camera and screen share can run at the same time. The client never sends
-  H.265/HEVC and only negotiates encodings that decode correctly on Windows, Linux, macOS, iOS and Android
-  peers (AV1, H.264 4:2:0 8-bit, VP8), falling back to another codec instead of crashing when an encoder fails.
+<!-- real-progress snapshot from docs/PROGRESS.md (2026-12-08): 79.9% (71.5-89.3), 122 features: 59 verified, 59 present/unverified, 1 broken, 3 missing -->
 
-## Status
-
-Public beta. The latest preview is [v0.1.0-beta.3.2](https://github.com/Idontlikeurmom/project-astra); beta 4 will follow once 1:1 parity is complete. The code is being split into feature crates; the split changes nothing visible. Every screen is compared side by side with the official 2026 client
-(same size, same zoom, same account) and measured values come from the client's own CSS. The parity
-tables in [`docs/parity/`](docs/parity) track about 1,950 checked items.
-
-<p align="center">
-  <a href="docs/PROGRESS.md"><img src="https://img.shields.io/badge/weighted%20real%20score-75%25-2ea043" alt="Weighted real score: 75%"></a>
-</p>
+| Measure | Value |
+|---|---|
+| Weighted real score | **79.9%** (range 71.5%–89.3%) |
+| Feature coverage | 119 / 122 features present in code (1 broken, 3 missing) |
+| Verified for real | 59 / 122 features |
+| Critical flows | 23 / 26 proven, 2 broken, 1 not yet proven |
 
 <p align="center">
   <a href="docs/PROGRESS.md">
     <picture>
       <source media="(prefers-color-scheme: light)" srcset="docs/progress/treemap-light.svg">
-      <img src="docs/progress/treemap.svg" alt="Progress map: one square per feature and per parity row, green when verified in the real client" width="900">
+      <img src="docs/progress/treemap.svg" alt="Project Astra progress map" width="900">
     </picture>
   </a>
 </p>
 
-Each square is one feature of [`docs/PROGRESS.md`](docs/PROGRESS.md) (weighted by importance) or one row of a
-parity table. Dark green means verified in the real client, pale green coded but not verified, orange partial,
-red broken, grey missing.
+Dark green = verified in the real client. Pale green = coded but not verified. Orange = partial. Red = broken. Grey = missing.
 
-| Area | State | Notes |
-|---|---|---|
-| Login | Works | Email and password, TOTP, SMS and backup codes, QR code login, token. The token stays in the system keyring. |
-| Gateway and start-up | Works | Compression, resume, reconnect. The last session is cached on disk, so the UI is on screen in 0.1 to 0.4 s after launch. |
-| Servers, channels, folders | Works | Rail with folders and badges, Favorites, categories, Browse Channels, Server Guide, onboarding and join gates. |
-| Messages | Works | Markdown, Twemoji, animated emoji and stickers, embeds, image mosaics, polls, components, forwarded messages, system messages. |
-| Composer | Mostly works | Rich editor with live markdown, slash commands, autocomplete, uploads, voice messages, polls, scheduled messages. |
-| Threads and forums | Works | Thread browser, private threads, forum list and gallery views, tags, guidelines. |
-| DMs, group DMs, calls | Mostly works | Friends, message requests, group DMs, ringing and incoming calls, call view above the DM. |
-| Voice, video, screen share | Partial | Real voice, push-to-talk, noise suppression, soundboard, camera and Go Live sending, stream viewing. DAVE is implemented but not verified yet. |
-| Members and profiles | Works | Role groups, Activity section, nameplates, server tags, profile popout and full profile with themes, effects and widgets. |
-| Inbox, search, pins | Works | Unreads, Mentions, Saved, Reminders and Scheduled; search with filters, sort and pagination. |
-| User settings | Mostly works | The 2026 settings modal with search, synced through Discord's settings protocol. Account changes are blocked on purpose for now. |
-| Server and channel settings | Mostly works | The 2026 layout: roles, members, invites, AutoMod, audit log, bans, onboarding, channel permissions and webhooks. |
-| Moderation | Mostly works | Mod View, timeout, kick and ban, report flows, View Server As Role. |
-| Discover, Quests, Shop, Nitro | Partial | Real data is shown; nothing can be bought. |
-| Notifications | Works | Desktop notifications with the client's rules, taskbar badge, tray icon, sound effects. |
-| Themes, zoom, languages | Works | Light, Ash, Dark, Onyx, high contrast, density, font size, page zoom, English and French plus the client's own translations. Arabic since 0.1.0-beta.3.2, with right-to-left text. |
-| Platforms | Mostly works | Linux (AppImage, `.deb`, tarball), Windows and macOS builds, built-in updater. Linux is the most tested. |
+## What is in the app
 
-## Features
+These areas exist in the current codebase (some verified, some still partial/unverified):
 
-**Servers and navigation**
-- Server rail with folders, unread and mention badges, voice badge and drag reordering.
-- Channel list with categories, mute dimming, private channel locks and threads under their channel.
-- Resizable channel list and the client's narrow-window breakpoints.
-- Quick switcher (Ctrl+K), the client's keyboard shortcuts and the shortcuts modal.
-- Add Server with templates, invite dialogs, Server Guide, onboarding, rules screening and verification gates.
-- Server events and the three-step create event wizard.
+- Login (email/password, 2FA/QR/token flows), gateway session, reconnect/resume
+- Servers/channels/folders, DMs/group DMs, navigation, quick switcher
+- Messages, markdown/embeds/attachments/replies/reactions/pins/search
+- Composer, uploads, voice messages, polls, scheduled messages
+- Threads/forums, member list, profiles, roles/permissions UI surfaces
+- Voice/video/screen share (real transport; some flows still under verification)
+- Settings, notifications, themes/zoom/languages, desktop integration
 
-**Messages and composer**
-- Discord markdown: headings, lists, quotes, subtext, masked links, spoilers, timestamps, highlighted code blocks.
-- Animated GIFs, WebP, Lottie stickers, avatar decorations, image mosaics with the client's geometry.
-- Embeds, components v2, bot buttons and selects, polls with live results, invite cards.
-- Replies, forwards, reactions, reminders, Mark As Unread and full context menus.
-- Rich editor that styles markdown while you type, also used to edit messages.
-- Slash commands, mention, channel, emoji and sticker autocomplete.
-- Uploads by picker, drag and drop or paste, with ALT text and spoiler options.
-- Emoji, GIF and sticker pickers; voice messages; scheduled messages and scheduled polls.
-- Announcement post composer and the Follow modal.
+Known gaps / still being finished (see `docs/PROGRESS.md` for the exact status):
+- Voice channel switching and long-session stability still need real verification/fixes
+- Some presence/voice/media behaviors are coded but not fully verified on real accounts
+- A few features remain missing or partial (for example full activities runtime, some parity polish/items)
 
-**Threads and forums**
-- Threads popout, All Active Threads, private threads, archive, lock and timed mutes.
-- Forums in list or gallery view, with tags, sort, guidelines and the post reactions bar.
+## Build (Windows)
 
-**DMs and calls**
-- Friends page, message requests, group DMs with face piles, friend nicknames as DM names.
-- Ringing, incoming call popup, call view above the DM and call system messages.
+Requirements:
+- Rust stable toolchain (`rustup`)
+- Visual Studio C++ build tools (MSVC)
+- NASM (for BoringSSL build)
+- `libclang` available for bindgen (`LIBCLANG_PATH`)
 
-**Voice and video**
-- Voice channels with real audio, ping and connection stats, privacy codes.
-- Push-to-talk, noise suppression, input profiles, per-user volume.
-- Call view with tiles, spotlight, side chat, picture-in-picture and a popout window.
-- Camera and Go Live (screen or window) with AV1, H.264 or VP8. H.265 is never sent.
-- Quality changes without restarting the stream; soundboard and emoji effects.
+```powershell
+$env:Path = "C:\Program Files\NASM;$env:Path"
+$env:LIBCLANG_PATH = "C:\Program Files\LLVM\bin"   # adjust for your machine
 
-**Members and profiles**
-- Member list with role groups, Activity section, nameplates, role icons and server tags.
-- Profile popout and full profile: Nitro themes, effects, frames, widgets, game collection, mutuals, notes.
-- Status bubble toolbar and the client's friend buttons.
-- Profile editor, custom status, server and friend nicknames.
-
-**Search, inbox and moderation**
-- Server and DM search with filters, sort, pagination and highlighted hits.
-- Inbox with Unreads, Mentions, Saved, Reminders and Scheduled.
-- Mod View, AutoMod rules, audit log, bans, report flows.
-
-**Settings and desktop**
-- The 2026 settings modal with page search, synced with your other clients.
-- Appearance, accessibility, notifications, voice and video, language, Streamer Mode, keybinds.
-- Arabic (العربية) since 0.1.0-beta.3.2. The official client does not ship it, so Phoenix has its own translation. Text is right-aligned and mixed Arabic/Latin lines are reordered with the Unicode bidi rules. The layout itself is not mirrored yet: the server list stays on the left.
-- Server and channel settings on the 2026 layout.
-- Discover, Quests, Shop, Nitro and Server Boost pages with real data.
-- Desktop notifications, taskbar badge, tray icon, sound effects, Lottie hover animations.
-- Icons, fonts and sounds are loaded from your local Discord install, never shipped.
-
-**Known gaps**
-- Receiving other people's camera and streams has not been checked with a second account yet.
-- DAVE end-to-end encryption is written but not tested in a channel that requires it.
-- No Activities and no built-in video player.
-- Account changes (email, phone, password, username, 2FA) and purchases are blocked on purpose.
-
-
-## Benchmarks
-
-Measured on 2026-12-08 against the official client 1.0.171 on the same machine
-(i7-6700K, GTX 1050 Ti, Wayland). Every process of each app is summed from `/proc`.
-Full method and caveats: [docs/perf.md](docs/perf.md) and [docs/BENCHMARKS.md](docs/BENCHMARKS.md).
-
-| | Official Discord 1.0.171 | Phoenix, real account (dev build) | Phoenix, release build (mock data) |
-|---|---|---|---|
-| Memory (PSS) | 880 to 963 MiB | **342 MiB** | **202 MiB** |
-| Memory (RSS) | 1,427 to 1,504 MiB | 423 MiB | 287 MiB |
-| Processes | 9 + crash handler | 1 | 1 |
-| Threads | 138 | 18 | 23 |
-| CPU at rest | 8 to 11 % of one core | 4.1 % | **0.45 %** |
-| Wakeups per second | 243 to 303 | 186 | 127 |
-| On disk | 560 MB install + 708 MB profile | | **55.9 MB** binary |
-
-PSS counts shared pages once, so it is the fair number for memory: Phoenix uses 2.6 to 2.8 times
-less than Discord on a real account, and 4.4 to 4.8 times less in the release build.
-The CPU columns are not like for like (the real-account run is an unoptimized dev build).
-
-| Start-up | |
-|---|---|
-| Session on screen after launch (resume from disk) | about 0.12 s after connecting |
-| Cold start, live READY then first channel | 1.27 s, then 0.37 s |
-| Cached channel switch | 8 to 15 ms from memory, about 0.1 s from disk |
-
-Reproduce with `scripts/bench/run.sh`.
-
-## Installing
-
-Prebuilt beta builds for Linux (AppImage, `.deb`, tarball), Windows and macOS are attached to
-[releases](https://github.com/Idontlikeurmom/project-astra/releases). macOS builds are not notarized:
-right-click the app and choose **Open** the first time.
-
-## Building from source
-
-Requires a recent stable Rust toolchain (`rustup`).
-
-```sh
-git clone https://github.com/Idontlikeurmom/project-astra
-cd project-astra
-cargo run -p phoenix-app --release
-```
-**Windows** needs the MSVC build tools.
-
-### Fast dev loop
-
-A release build is slow. For day to day work, `scripts/dev-run.sh` builds only the binary (or one example with `--example NAME`) with the `dev-fast` profile, and uses Cranelift when the nightly component is installed:
-
-```sh
-rustup toolchain install nightly --profile minimal -c rustc-codegen-cranelift-preview
-scripts/dev-run.sh          # build and run
-scripts/dev-run.sh --hot    # theme and size changes without a rebuild
+cargo build --release -p phoenix-app --bin project-astra
 ```
 
-Keep the target directory on a fast local filesystem, and edit code in the smallest crate that owns it: an edit in a feature crate rebuilds much faster than one in phoenix-app. Measurements and the other levers are in [docs/DEV_LOOP.md](docs/DEV_LOOP.md).
+The built executable will be at:
 
-## Project layout
-
-The code is a Cargo workspace of 38 crates under [`crates/`](crates), each with its own README. From the bottom up:
-
-- Discord protocol: [`phoenix-api`](crates/phoenix-api) (REST, gateway, models) and [`phoenix-voice`](crates/phoenix-voice) (voice and video transport, DAVE). Neither knows about the UI.
-- Foundations: `phoenix-base`, `phoenix-i18n`, `phoenix-model`, `phoenix-theme`, `phoenix-text`, `phoenix-media`.
-- Contracts: [`phoenix-backend`](crates/phoenix-backend) (the `Backend` trait and `AppEvent`) and [`phoenix-host`](crates/phoenix-host) (the `AppHost` trait that UI crates use instead of the app type).
-- Backends: [`phoenix-discord`](crates/phoenix-discord) talks to Discord, [`phoenix-mock`](crates/phoenix-mock) serves the demo data.
-- UI: [`phoenix-ui-kit`](crates/phoenix-ui-kit) for primitives, then one crate per area (`phoenix-chat-ui`, `phoenix-settings-ui`, `phoenix-voice-ui`, `phoenix-nav-ui` and so on). Each area declares its own host trait, such as `RailHost` or `BotHost`.
-- [`phoenix-app`](crates/phoenix-app): the binary. It owns the app state, implements the host traits and wires everything together.
-
-### Modularization
-
-Until late November 2026 almost everything lived in `phoenix-app`: 246.6k lines of Rust. The UI was then split by area into its own crates, and `phoenix-app` is now about 24k lines. What is left there is the app state, event handling, the render root and the impls that connect the crates.
-
-The split relies on two patterns:
-
-- Host traits per area. A UI crate never sees `PhoenixApp`. It declares the trait it needs, such as `RailHost`, `ComposerHost` or `VoicePanelHost`, usually on top of `AppHost`, and is generic over it. `phoenix-app` implements each trait once.
-- Slices. The app state is grouped into slices (selection, voice, view, lists, compose, side). UI crates read them through the `Slices` and `UiSlices` traits instead of one host method per field, so most read methods on the host traits have default bodies.
-
-No before and after build times have been measured for the split yet.
-
-- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): the layered crate graph, one entry per crate, and how a gateway event reaches the screen.
-- [docs/COMPONENTS.md](docs/COMPONENTS.md): how UI components and host traits are written.
-- [docs/REFACTOR_PLAN.md](docs/REFACTOR_PLAN.md): what is still being moved out of phoenix-app.
-- [docs/README.md](docs/README.md): index of all the documentation.
-
-## Privacy and security
-
-Your token is only ever sent to Discord. The client has no telemetry and no analytics.
-See [SECURITY.md](SECURITY.md) for how credentials are handled and how to report a vulnerability.
-The local MCP server that lets AI agents drive the client is off by default, see [docs/MCP.md](docs/MCP.md).
-
-## Contributing
-
-Questions, help and news are on the [project Discord server](https://discord.gg/uF3wtckHkN). Bugs are tracked only through GitHub issues.
-
-Found a bug? Read [how to report it](docs/REPORTING_BUGS.md) ([en français](docs/SIGNALER_UN_BUG.md)): version, debug info, logs and screenshots, and what never to post.
-
-Contributions are welcome, from a one-pixel fix to a whole feature. Please read [CONTRIBUTING.md](CONTRIBUTING.md) first, then find the crate that owns the code you want to change in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md); the parity tables in [docs/parity/](docs/parity/) show what is missing and how each value was measured. In short: everything is
-aimed at 1:1 parity with the official client. The real client's CSS, behaviour and assets are the reference.
-Binary assets are loaded from your local Discord install and are not shipped in this repository.
-
-### Pull requests and issues need visual proof
-
-Any change you can see needs before and after screenshots of the same view, at the same window size and scale.
-Anything that moves (hover, animation, a menu opening, scrolling, video or GIF playback) also needs a before and after GIF.
-A PR without them is not reviewed, unless it says it changes nothing visible.
-
-Take them with the demo data, never with your own account, so that no names, messages or servers end up on GitHub:
-
-```sh
-# the app on demo data, to try the change by hand
-PHOENIX_MOCK=1 PHOENIX_MOCK_AUTOLOGIN=1 cargo run -p phoenix-app
-
-# offscreen render of the same view, on main ("before") and on your branch ("after")
-PHX_W=1280 PHX_H=800 PHX_SCALE=1.5 cargo run -p phoenix-app --example screenshot -- after.png
+```text
+target\release\project-astra.exe
 ```
 
-For a GIF, add an input script with a `record` step, then convert the frames. See
-[CONTRIBUTING.md](CONTRIBUTING.md#screenshots-and-gifs) for the details.
+## Run (dev)
+
+```powershell
+cargo run -p phoenix-app --bin project-astra
+```
 
 ## License
 
