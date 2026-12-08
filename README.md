@@ -140,28 +140,10 @@ red broken, grey missing.
 - No Activities and no built-in video player.
 - Account changes (email, phone, password, username, 2FA) and purchases are blocked on purpose.
 
-## Screenshots
-
-> [!WARNING]
-> <strong><ins>WORK IN PROGRESS. THESE SCREENSHOTS SHOW A DEVELOPMENT PREVIEW.</ins></strong>
-
-Discord Phoenix rendered these views with demo data. The images were published on 2026-11-28.
-The development version on `main` is `0.1.0-beta.3.3` (2026-12-02).
-The media commits record the publication date. The exact capture date and build revision were not recorded.
-
-<p align="center">
-  <img src="https://raw.githubusercontent.com/RoxasYTB/project-phoenix/5e5783e58105d01f83ec9ff6db2c68bc6d8f5c47/pr-48/narrow-after.png" alt="Demo text channel with replies and a member list in a narrow window" width="900"><br>
-  <sub>Text channel and member list in a narrow window</sub>
-</p>
-
-<p align="center">
-  <img src="https://raw.githubusercontent.com/RoxasYTB/project-phoenix/5e5783e58105d01f83ec9ff6db2c68bc6d8f5c47/pr-46/games-after.png" alt="Registered Games settings in the Phoenix demo" width="900"><br>
-  <sub>Registered Games settings</sub>
-</p>
 
 ## Benchmarks
 
-Measured on 2026-11-25 against the official client 1.0.171 on the same machine
+Measured on 2026-12-08 against the official client 1.0.171 on the same machine
 (i7-6700K, GTX 1050 Ti, Wayland). Every process of each app is summed from `/proc`.
 Full method and caveats: [docs/perf.md](docs/perf.md) and [docs/BENCHMARKS.md](docs/BENCHMARKS.md).
 
@@ -190,7 +172,7 @@ Reproduce with `scripts/bench/run.sh`.
 ## Installing
 
 Prebuilt beta builds for Linux (AppImage, `.deb`, tarball), Windows and macOS are attached to
-[releases](https://github.com/RoxasYTB/project-phoenix/releases). macOS builds are not notarized:
+[releases](https://github.com/Idontlikeurmom/project-astra/releases). macOS builds are not notarized:
 right-click the app and choose **Open** the first time.
 
 ## Building from source
@@ -198,19 +180,11 @@ right-click the app and choose **Open** the first time.
 Requires a recent stable Rust toolchain (`rustup`).
 
 ```sh
-git clone https://github.com/RoxasYTB/project-phoenix
-cd project-phoenix
+git clone https://github.com/Idontlikeurmom/project-astra
+cd project-astra
 cargo run -p phoenix-app --release
 ```
-
-**Linux** also needs these development packages (Debian/Ubuntu names):
-
-```sh
-sudo apt install pkg-config libxkbcommon-dev libxkbcommon-x11-dev libwayland-dev \
-  libvulkan-dev libxcb1-dev libfontconfig-dev libssl-dev libasound2-dev
-```
-
-**macOS** needs the Xcode command line tools. **Windows** needs the MSVC build tools.
+**Windows** needs the MSVC build tools.
 
 ### Fast dev loop
 
