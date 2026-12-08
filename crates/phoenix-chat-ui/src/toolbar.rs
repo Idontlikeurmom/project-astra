@@ -1,4 +1,4 @@
-use gpui::{AnyElement, App, ClickEvent, Div, IntoElement, ParentElement, SharedString, Styled, Window, div, prelude::*};
+﻿use gpui::{AnyElement, App, ClickEvent, Div, IntoElement, ParentElement, SharedString, Styled, Window, div, prelude::*};
 use phoenix_model::Id;
 use phoenix_theme::{generated::idx, z};
 use phoenix_ui_kit::icon::Icon;
@@ -243,13 +243,13 @@ pub fn toolbar(p: ToolbarProps, on_event: impl Fn(ToolbarEvent, &mut Window, &mu
                     .into_any_element()
             }
             B::Thread => tool_button("tb-thread", id.0, phoenix_theme::icons::path("chat/thread"), 20.).tip(phoenix_i18n::t!("msg.create_thread")).on_click(fire(|| ToolbarEvent::Thread)).into_any_element(),
-            B::ReplySelf | B::Reply => tool_button(if b == B::Reply { "tb-reply" } else { "tb-reply-self" }, id.0, Icon::Reply.path(), 20.)
+            B::ReplySelf | B::Reply => tool_button(if b == B::Reply { "tb-reply" } else { "tb-reply-self" }, id.0, phoenix_theme::icons::path("chat/forwarded"), 20.)
                 .tip(phoenix_i18n::t!("msg.reply"))
                 .on_click(fire(|| ToolbarEvent::Reply))
                 .into_any_element(),
             B::AddReaction => tool_button("tb-react", id.0, ChatIcon::AddReaction.path(), 20.).tip(phoenix_i18n::t!("msg.add_reaction")).on_click(fire(|| ToolbarEvent::AddReaction)).into_any_element(),
             B::Edit => tool_button("tb-edit", id.0, ChatIcon::Edit.path(), 18.).tip(phoenix_i18n::t!("tb.edit")).on_click(fire(|| ToolbarEvent::Edit)).into_any_element(),
-            B::Forward => tool_button("tb-forward", id.0, phoenix_theme::icons::path("chat/forwarded"), 20.).tip(phoenix_i18n::t!("msg.forward")).on_click(fire(|| ToolbarEvent::Forward)).into_any_element(),
+            B::Forward => tool_button("tb-forward", id.0, Icon::Reply.path(), 20.).tip(phoenix_i18n::t!("msg.forward")).on_click(fire(|| ToolbarEvent::Forward)).into_any_element(),
             B::ViewThread => tool_button("tb-view-thread", id.0, phoenix_theme::icons::path("chat/thread"), 20.).tip(phoenix_i18n::t!("tb.view_thread")).on_click(fire(|| ToolbarEvent::ViewThread)).into_any_element(),
             B::Publish if p.crossposted => tool_button("tb-publish", id.0, phoenix_theme::icons::path("megaphone"), 20.)
                 .tip(phoenix_i18n::t!("tb.published"))
@@ -301,3 +301,4 @@ mod tests {
         assert_eq!(toolbar_layout(ToolbarCaps::default()), [Quick, AddReaction, More]);
     }
 }
+

@@ -1,4 +1,4 @@
-use std::sync::atomic::{AtomicBool, Ordering};
+﻿use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 
 use gpui::{AnyElement, Div, FontWeight, IntoElement, ParentElement, SharedString, Styled, Window, div, img, prelude::*, px};
@@ -384,7 +384,7 @@ pub fn render<H: BootHost>(app: &mut H, window: &mut Window) -> Option<AnyElemen
         Some(image) => img(image).size_full().into_any_element(),
         None => div().size_full().into_any_element(),
     };
-    let spin_size = 200. * f.spinner_scale;
+    let spin_size = 260. * f.spinner_scale;
     let segs = tip_segments(tip);
     let text = div()
         .relative()
@@ -467,7 +467,7 @@ pub fn render<H: BootHost>(app: &mut H, window: &mut Window) -> Option<AnyElemen
                     .flex()
                     .flex_col()
                     .items_center()
-                    .child(div().size(px(200.)).flex().items_center().justify_center().child(div().size(px(spin_size)).opacity(f.content).child(spinner)))
+                    .child(div().size(px(260.)).flex().items_center().justify_center().child(div().size(px(spin_size)).opacity(f.content).child(spinner)))
                     .child(text),
             )
             .child(problems)
@@ -579,3 +579,9 @@ mod tests {
         assert_eq!(b.frame(false, t0).unwrap().container, 1.);
     }
 }
+
+
+
+
+
+

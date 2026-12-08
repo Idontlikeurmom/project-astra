@@ -1,4 +1,4 @@
-use std::{
+﻿use std::{
     io::{Read, Seek, SeekFrom},
     path::{Path, PathBuf},
     sync::{Arc, OnceLock},
@@ -10,7 +10,7 @@ use gpui::{
 };
 
 pub const SPINNER_ASSET: &str = "splash/videos/connecting.webp";
-pub const SIZE: f32 = 300.;
+pub const SIZE: f32 = 340.;
 const BACKGROUND: u32 = 0x282b30;
 const STATUS: u32 = 0xffffff;
 
@@ -236,7 +236,8 @@ mod tests {
 
     #[test]
     fn status_texts_match_the_client_splash() {
-        assert_eq!(Status::CheckingForUpdates.text(), "Checking for updates…");
-        assert_eq!(Status::Starting.text(), "Starting…");
+        assert_eq!(Status::CheckingForUpdates.text(), "Checking for updatesâ€¦");
+        assert_eq!(Status::Starting.text(), "Startingâ€¦");
     }
 }
+

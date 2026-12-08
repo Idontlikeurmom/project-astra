@@ -1,4 +1,4 @@
-use std::rc::Rc;
+﻿use std::rc::Rc;
 
 use gpui::{AnyElement, Context, Entity, IntoElement, ParentElement, SharedString, Styled, Window, div, prelude::*};
 use phoenix_backend::{
@@ -289,3 +289,4 @@ pub fn message_menu<H: crate::favorites::ReactionPickerHost>(app: &H, m: MenuSta
     items.extend(app.menu_tail_items(id, voice_file, cx));
     context_menu::render(m.pos, items, dismiss(&e))
 }
+
