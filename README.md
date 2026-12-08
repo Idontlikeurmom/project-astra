@@ -37,7 +37,7 @@ as a native application with the goals of:
 
 ## Status
 
-Public beta. The latest preview is [v0.1.0-beta.3.2](https://github.com/RoxasYTB/project-phoenix/releases); beta 4 will follow once 1:1 parity is complete. The code is being split into feature crates; the split changes nothing visible. Every screen is compared side by side with the official 2026 client
+Public beta. The latest preview is [v0.1.0-beta.3.2](https://github.com/Idontlikeurmom/project-astra); beta 4 will follow once 1:1 parity is complete. The code is being split into feature crates; the split changes nothing visible. Every screen is compared side by side with the official 2026 client
 (same size, same zoom, same account) and measured values come from the client's own CSS. The parity
 tables in [`docs/parity/`](docs/parity) track about 1,950 checked items.
 
